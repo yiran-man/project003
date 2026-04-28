@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>坦克大战</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="game-header">
+            <div class="game-info">
+                <div class="info-item">
+                    <span class="info-label">分数:</span>
+                    <span id="score" class="info-value">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">生命:</span>
+                    <span id="lives" class="info-value">3</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">关卡:</span>
+                    <span id="level" class="info-value">1</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">剩余敌人:</span>
+                    <span id="enemies-left" class="info-value">20</span>
+                </div>
+            </div>
+        </header>
+        <main class="game-main">
+            <canvas id="game-canvas" width="800" height="600"></canvas>
+        </main>
+        <footer class="game-footer">
+            <div class="controls-info">
+                <p>操作说明: WASD移动 | 空格射击 | P暂停</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 游戏状态覆盖层 -->
+    <div id="game-overlay" class="game-overlay">
+        <div class="overlay-content">
+            <h1 id="overlay-title"></h1>
+            <p id="overlay-message"></p>
+            <button id="overlay-button" class="overlay-button"></button>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
