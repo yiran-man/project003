@@ -57,7 +57,18 @@ export class Game {
         this.lastEnemySpawnTime = 0;
         this.enemySpawnInterval = 3000;  // 3秒生成一个敌人
         
-        // UI元素
+        // 首先获取UI元素并绑定事件（确保即使后续初始化失败，按钮也能工作）
+        this.initUIElements();
+        this.setupUIEvents();
+        
+        // 然后进行其他初始化
+        this.init();
+    }
+
+    /**
+     * 初始化UI元素
+     */
+    initUIElements() {
         this.uiElements = {
             score: document.getElementById('score'),
             lives: document.getElementById('lives'),
@@ -68,37 +79,43 @@ export class Game {
             overlayMessage: document.getElementById('overlay-message'),
             overlayButton: document.getElementById('overlay-button')
         };
-        
-        // 初始化
-        this.init();
     }
 
     /**
      * 初始化游戏
      */
     init() {
-        // 创建游戏对象
-        this.gameMap = new GameMap();
-        this.bulletManager = new BulletManager();
-        
-        // 设置UI事件监听
-        this.setupUIEvents();
-        
-        // 设置输入事件监听
-        this.setupInputEvents();
-        
-        // 显示开始菜单
-        this.showMenu();
+        try {
+            // 创建游戏对象
+            this.gameMap = new GameMap();
+            this.bulletManager = new BulletManager();
+            
+            // 设置输入事件监听
+            this.setupInputEvents();
+            
+            // 显示开始菜单
+            this.showMenu();
+        } catch (error) {
+            console.error('游戏初始化错误:', error);
+            // 即使初始化失败，也显示一个错误消息
+            this.showOverlay(
+                '初始化错误',
+                '请检查控制台获取详细信息',
+                '重试'
+            );
+        }
     }
 
     /**
      * 设置UI事件监听
      */
     setupUIEvents() {
-        // 按钮点击事件
-        this.uiElements.overlayButton.addEventListener('click', () => {
-            this.handleOverlayButtonClick();
-        });
+        if (this.uiElements.overlayButton) {
+            // 按钮点击事件
+            this.uiElements.overlayButton.addEventListener('click', () => {
+                this.handleOverlayButtonClick();
+            });
+        }
     }
 
     /**
@@ -127,19 +144,28 @@ export class Game {
      * 处理覆盖层按钮点击
      */
     handleOverlayButtonClick() {
-        switch (this.state) {
-            case GAME_STATE.MENU:
-                this.startGame();
-                break;
-            case GAME_STATE.PAUSED:
-                this.resumeGame();
-                break;
-            case GAME_STATE.GAME_OVER:
-                this.restartGame();
-                break;
-            case GAME_STATE.LEVEL_COMPLETE:
-                this.nextLevel();
-                break;
+        try {
+            switch (this.state) {
+                case GAME_STATE.MENU:
+                    this.startGame();
+                    break;
+                case GAME_STATE.PAUSED:
+                    this.resumeGame();
+                    break;
+                case GAME_STATE.GAME_OVER:
+                    this.restartGame();
+                    break;
+                case GAME_STATE.LEVEL_COMPLETE:
+                    this.nextLevel();
+                    break;
+            }
+        } catch (error) {
+            console.error('按钮点击处理错误:', error);
+            this.showOverlay(
+                '错误',
+                '操作失败，请重试',
+                '确定'
+            );
         }
     }
 
@@ -159,20 +185,37 @@ export class Game {
      * 开始游戏
      */
     startGame() {
-        // 重置游戏数据
-        this.resetGameData();
-        
-        // 初始化游戏对象
-        this.initGameObjects();
-        
-        // 隐藏覆盖层
-        this.hideOverlay();
-        
-        // 更新状态
-        this.state = GAME_STATE.PLAYING;
-        
-        // 启动游戏循环
-        this.startGameLoop();
+        try {
+            // 确保游戏地图和子弹管理器已初始化
+            if (!this.gameMap) {
+                this.gameMap = new GameMap();
+            }
+            if (!this.bulletManager) {
+                this.bulletManager = new BulletManager();
+            }
+            
+            // 重置游戏数据
+            this.resetGameData();
+            
+            // 初始化游戏对象
+            this.initGameObjects();
+            
+            // 隐藏覆盖层
+            this.hideOverlay();
+            
+            // 更新状态
+            this.state = GAME_STATE.PLAYING;
+            
+            // 启动游戏循环
+            this.startGameLoop();
+        } catch (error) {
+            console.error('游戏启动错误:', error);
+            this.showOverlay(
+                '启动失败',
+                '游戏启动时发生错误，请检查控制台',
+                '重试'
+            );
+        }
     }
 
     /**
@@ -190,26 +233,35 @@ export class Game {
      * 初始化游戏对象
      */
     initGameObjects() {
-        // 重置地图
-        this.gameMap.reset();
-        
-        // 清空敌人坦克
-        this.enemyTanks = [];
-        
-        // 清空子弹
-        this.bulletManager.clear();
-        
-        // 创建玩家坦克（底部中间位置）
-        const playerX = TILE_SIZE * 12;
-        const playerY = TILE_SIZE * 17;
-        this.playerTank = new PlayerTank(playerX, playerY);
-        this.playerTank.lives = this.lives;
-        
-        // 生成初始敌人
-        this.spawnInitialEnemies();
-        
-        // 更新UI
-        this.updateUI();
+        try {
+            // 重置地图
+            if (this.gameMap) {
+                this.gameMap.reset();
+            }
+            
+            // 清空敌人坦克
+            this.enemyTanks = [];
+            
+            // 清空子弹
+            if (this.bulletManager) {
+                this.bulletManager.clear();
+            }
+            
+            // 创建玩家坦克（底部中间位置）
+            const playerX = TILE_SIZE * 12;
+            const playerY = TILE_SIZE * 17;
+            this.playerTank = new PlayerTank(playerX, playerY);
+            this.playerTank.lives = this.lives;
+            
+            // 生成初始敌人
+            this.spawnInitialEnemies();
+            
+            // 更新UI
+            this.updateUI();
+        } catch (error) {
+            console.error('游戏对象初始化错误:', error);
+            throw error;  // 重新抛出，让上层处理
+        }
     }
 
     /**

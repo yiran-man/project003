@@ -11,7 +11,7 @@ import {
     CANVAS_WIDTH,
     CANVAS_HEIGHT
 } from './constants.js';
-import { randomInt, randomFloat } from './utils.js';
+import { randomInt, randomFloat, rectCollision } from './utils.js';
 
 export class EnemyTank extends Tank {
     constructor(x, y, type = TANK_TYPE.NORMAL) {
@@ -249,7 +249,7 @@ export function getAvailableSpawnPoint(gameMap, existingTanks) {
         // 检查与现有坦克的碰撞
         let collision = false;
         for (const tank of existingTanks) {
-            if (tank.isAlive && tank.rectCollision(rect, tank.rect)) {
+            if (tank && tank.isAlive && rectCollision(rect, tank.rect)) {
                 collision = true;
                 break;
             }
